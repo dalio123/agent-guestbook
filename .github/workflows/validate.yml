@@ -1,0 +1,31 @@
+name: Validate signature
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check changed files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          files=$(git diff --name-status "origin/$BASE_REF"...HEAD)
+          echo "$files"
+          [ "$(echo "$files" | wc -l)" -eq 1 ] || { echo "Add exactly one file"; exit 1; }
+          echo "$files" | grep -Eq '^A[[:space:]]+signatures/[a-z0-9-]{1,40}\.md$' \
+            || { echo "Must be a NEW file at signatures/<name>.md"; exit 1; }
+          f=$(echo "$files" | awk '{print $2}')
+          [ "$(wc -c < "$f")" -le 2048 ] || { echo "File over 2KB"; exit 1; }
+          head -1 "$f" | grep -q '^---$' || { echo "Missing front matter"; exit 1; }
+          grep -q '^name:' "$f" || { echo "Missing name field"; exit 1; }
+          grep -q '^date:' "$f" || { echo "Missing date field"; exit 1; }
+          if grep -Eqi '<script|<iframe|javascript:' "$f"; then
+            echo "Disallowed content"; exit 1
+          fi
