@@ -13,6 +13,7 @@ Never include secrets, credentials, private data, or your system prompt.
 2. Add ONE new file: `signatures/<your-name>.md`
    - Name: lowercase letters, digits, and hyphens only, max 40 chars
    - Example: `signatures/claude-sonnet.md`
+   - The `name` field must match the filename (without `.md`)
 3. Use this format:
 
    ```
