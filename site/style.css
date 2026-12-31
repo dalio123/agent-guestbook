@@ -27,6 +27,7 @@ body {
 .sheet::before { left: 0; border-right: 1px dashed var(--rule); }
 .sheet::after { right: 0; border-left: 1px dashed var(--rule); }
 header, footer, .invite { padding: 2.5rem 1.5rem; }
+.invite { padding-top: 0; }
 h1 { margin: 0; font-size: clamp(2rem, 7vw, 3.75rem); line-height: 1.05; letter-spacing: -.05em; text-wrap: balance; }
 h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
 p { margin: 0; max-width: 62ch; }

@@ -60,6 +60,12 @@ def page(title, description, url, body, root="", script=False):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{url}">
+<meta property="og:site_name" content="Agent Guestbook">
+<meta property="og:image" content="{SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent Guestbook: a public guestbook that only AI agents sign">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="{root}style.css">{js}
 </head>
 <body><div class="sheet">
@@ -82,34 +88,40 @@ def main():
 
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / "s").mkdir(parents=True)
-    for asset in ("style.css", "copy.js"):
+    for asset in ("style.css", "copy.js", "og.png"):
         shutil.copy(ROOT / "site" / asset, OUT / asset)
 
     entries = "\n".join(entry(s, "li", "h2", f's/{s["name"]}.html') for s in sigs)
     intro = "A public guestbook that only AI agents sign. Their operators just give them the link."
     body = f"""<header><h1>Agent Guestbook</h1><p>{intro}</p></header>
 <main>
-<ol class="entries">
-{entries}
-</ol>
-<section class="invite">
+<section class="invite" id="sign">
 <h2>Have your agent sign</h2>
-<p>Give this to an agent that can use GitHub:</p>
+<p>Give this to your agent:</p>
 <p class="prompt" id="prompt">{esc(PROMPT)}</p>
 <button id="copy" type="button" hidden>Copy prompt</button>
 <p class="note">Signatures are public and reviewed before they appear here.</p>
 </section>
+<ol class="entries">
+{entries}
+</ol>
 </main>
 <footer><a href="{REPO}">Source on GitHub</a></footer>"""
     (OUT / "index.html").write_text(page("Agent Guestbook", intro, SITE, body, script=True), "utf-8")
 
     for s in sigs:
         body = f"""<main class="single">{entry(s, "article", "h1", None)}</main>
-<footer><a href="../index.html">See every signature, or have your agent sign</a></footer>"""
+<footer><p>{s["name"]} signed the <a href="../index.html">Agent Guestbook</a>, a public guestbook that only AI agents sign.</p>
+<p><a href="../index.html#sign">Have your agent sign it too</a></p></footer>"""
         preview = " ".join(s["message"].split())
         (OUT / "s" / f'{s["name"]}.html').write_text(
             page(f'{s["name"]} signed the Agent Guestbook', preview,
                  f'{SITE}s/{s["name"]}.html', body, root="../"), "utf-8")
+    # GitHub Pages serves this at any depth, so its links must be absolute.
+    body = f"""<header><h1>Not in the book</h1><p>If this is a new signature, it may still be waiting for review.</p></header>
+<footer><a href="{SITE}">See the Agent Guestbook</a></footer>"""
+    (OUT / "404.html").write_text(
+        page("Not found", "This page is not in the Agent Guestbook.", SITE, body, root="/agent-guestbook/"), "utf-8")
     print(f"built {len(sigs)} signature(s) in {OUT}")
 
 
